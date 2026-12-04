@@ -35,10 +35,11 @@ yoklama-projesi/
 
 Çakışmaları önlemek için aşağıdaki kurallara uyulur:
 
-1. `main` dalına doğrudan commit/push yapılmaz; her zaman kararlı ve çalışır durumda tutulur.
-2. Her yeni özellik veya hata düzeltmesi için `main` üzerinden yeni bir dal açılır (ör. `feat/database-web-panel`, `feat/face-recognition-core`, `fix/...`).
-3. Geliştirme tamamlandığında GitHub üzerinden **Pull Request (PR)** açılarak diğer ekip üyesinin incelemesiyle `main` dalına birleştirilir.
-4. Öğrenci fotoğrafları, yüz vektörleri (`data/`), SQLite veritabanı dosyaları (`*.db`, `*.sqlite3`) ve Wi-Fi/API bilgilerini içeren `.env` dosyaları kesinlikle depoya eklenmez.
+1. `main` dalına doğrudan commit/push yapılmaz; yalnızca test edilmiş ve kararlı sürümler tutulur.
+2. `dev` dalı ana geliştirme/entegrasyon dalıdır. Her yeni özellik veya hata düzeltmesi `dev` dalından açılan ayrı bir dalda geliştirilir (ör. `feat/database-web-panel`, `feat/face-recognition-core`, `fix/...`).
+3. Geliştirme tamamlandığında değişiklikler GitHub üzerinden **Pull Request (PR)** ile `dev` dalına birleştirilir (diğer ekip üyesinin incelemesi isteğe bağlıdır; kritik değişikliklerde önerilir).
+4. `dev` dalındaki özellikler birlikte test edilip kararlı hale geldikten sonra `dev` → `main` PR'ı ile `main` dalına aktarılır.
+5. Öğrenci fotoğrafları, yüz vektörleri (`data/`), SQLite veritabanı dosyaları (`*.db`, `*.sqlite3`) ve Wi-Fi/API bilgilerini içeren `.env` dosyaları kesinlikle depoya eklenmez.
 
 ## Yerel Kurulum (Şablon)
 

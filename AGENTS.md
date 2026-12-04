@@ -26,5 +26,5 @@ Bu dosya, projede çalışan yapay zeka kodlama araçları ve geliştiriciler i�
 
 ## Git İş Akışı
 
-- `main` dalı doğrudan değiştirilmez.
-- Tüm geliştirmeler `feat/...` veya `fix/...` dallarında yapılır ve GitHub Pull Request (PR) ile birleştirilir.
+- `main` dalı doğrudan değiştirilmez; yalnızca test edilmiş `dev` dalı PR ile `main` dalına birleştirilir.
+- Tüm geliştirmeler `dev` dalından açılan `feat/...` veya `fix/...` dallarında yapılır ve Pull Request (PR) ile `dev` dalına birleştirilir.
