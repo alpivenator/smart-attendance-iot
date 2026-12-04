@@ -1,0 +1,15 @@
+# Temel proje bağımlılıkları (kullanılacak web çatısı ve yüz tanıma kütüphanesi
+# kesinleştirildikçe bu listeye sürümleriyle birlikte eklenecektir)
+#
+# Görüntü işleme ve ağ:
+# opencv-python
+# requests
+#
+# Yüz tanıma (seçilecek biri):
+# face_recognition
+# insightface
+#
+# Web çatısı (seçilecek biri):
+# flask
+# fastapi
+# uvicorn
