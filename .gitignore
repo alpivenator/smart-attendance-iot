@@ -17,6 +17,15 @@ build/
 *.sqlite3
 .env
 .env.*
+firmware/esp32_cam/esp32_cam/wifi_config.h
+firmware/esp32_cam/tinyml_benchmark/sdkconfig
+firmware/esp32_cam/tinyml_benchmark/sdkconfig.old
+firmware/esp32_cam/tinyml_benchmark/dependencies.lock
+firmware/esp32_cam/tinyml_benchmark/managed_components/
+firmware/esp32_cam/hybrid_idf/managed_components/
+firmware/esp32_cam/hybrid_idf/dependencies.lock
+firmware/esp32_cam/hybrid_idf/sdkconfig
+firmware/esp32_cam/hybrid_idf/sdkconfig.old
 
 # Biyometrik ve hassas yerel veriler
 data/
@@ -30,3 +39,4 @@ docs/diagrams/drafts/
 .DS_Store
 Thumbs.db
 *.swp
+firmware/esp32_cam/tinyml_benchmark/main/local_test_inputs.bin
