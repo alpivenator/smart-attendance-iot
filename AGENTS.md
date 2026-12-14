@@ -5,14 +5,16 @@ Bu dosya, projede çalışan yapay zeka kodlama araçları ve geliştiriciler i�
 ## Mimari ve Modül Sınırları
 
 - `src/camera/`: Görüntü yakalama katmanı. Kamera kaynağı soyutlanmalı; geliştirme ve test aşamalarında donanım (ESP32-CAM / Raspberry Pi) olmadan webcam veya test klasöründeki görüntülerle çalışabilmelidir.
+- `src/counting/`: Uç cihazda düşük çözünürlükte hareket tabanlı giriş/çıkış sayımı. Geçici takip kimliği öğrenci kimliği olarak kullanılmaz.
+- `src/edge/`: Olay kimliği, kalıcı yerel kuyruk, yeniden gönderim ve cihaz simülatörü. Sunucuyla yalnız HTTP API üzerinden konuşur.
 - `src/recognition/`: Yüz tespiti, yüz vektörü (embedding) çıkarma ve karşılaştırma mantığı.
 - `src/db/`: SQLite veritabanı şeması, bağlantı yönetimi ve veri erişim katmanı.
 - `src/web/`: Öğretim elemanı web paneli ve yoklama kayıtlarını alan HTTP uçları.
-- `firmware/esp32_cam/`: ESP32-CAM kartı için `CameraWebServer` yapılandırması ve donanım notları.
+- `firmware/esp32_cam/`: ESP32-CAM üzerinde özerk klasik görüntü işleme, aday geçiş sayımı, kamera yayını ve HTTP API. `known_good_2026_12_14/` çalışan önceki kaynakların geri dönüş kopyasıdır.
 
 ## Donanım Kısıtı
 
-- Hedef uç cihaz olan **Raspberry Pi Zero 2 W** yalnızca **512 MB RAM**'e sahiptir. Ağır model yüklemeleri veya gereksiz bellek kopyalarından kaçınılmalıdır; gerekirse yakalama/kırpma Pi üzerinde, yüz tanıma ise sunucu/laptop tarafında çalışabilecek şekilde HTTP sınırları temiz tutulmalıdır.
+- Birinci aşamada ESP32-CAM, istemci olmadan görüntü işleme ve aday geçiş sayımı yapar. Raspberry Pi Zero 2 W **512 MB RAM**'e sahiptir; sonraki rolü ölçüm ve uygun model deneyleriyle belirlenecektir. Geçici takip ID'si öğrenci kimliği değildir.
 
 ## Dil ve Kod Standartları
 
