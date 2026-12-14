@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_badge, attendance_ring %}
+
+{% block content %}
+<section class="overview-top-grid" aria-label="Özet İstatistikler">
+  <article class="trend-card">
+    <div class="trend-card-header">
+      <span class="card-kicker">Genel Katılım Trendi</span>
+      <div class="range-tabs" role="tablist" aria-label="Dönem seçimi">
+        <a
+          href="/?range=1h&course={{ selected_course }}&status={{ selected_status }}{% if selected_day %}&day={{ selected_day }}{% endif %}"
+          class="range-tab {% if selected_range == '1h' %}is-active{% endif %}"
+        >1H</a>
+        <a
+          href="/?range=1m&course={{ selected_course }}&status={{ selected_status }}{% if selected_day %}&day={{ selected_day }}{% endif %}"
+          class="range-tab {% if selected_range == '1m' %}is-active{% endif %}"
+        >1A</a>
+        <a
+          href="/?range=term&course={{ selected_course }}&status={{ selected_status }}{% if selected_day %}&day={{ selected_day }}{% endif %}"
+          class="range-tab {% if selected_range == 'term' %}is-active{% endif %}"
+        >Dönem</a>
+      </div>
+    </div>
+
+    <div class="trend-headline">
+      <span class="trend-value">{{ trend.headline_rate }}%</span>
+      <span class="trend-sublabel">Genel Katılım</span>
+      <span class="delta-pill">{{ trend.delta_text }}</span>
+    </div>
+
+    <div class="trend-chart-wrap">
+      <svg
+        class="trend-svg"
+        viewBox="0 0 {{ trend_svg.width }} {{ trend_svg.height }}"
+        preserveAspectRatio="none"
+        aria-label="Katılım trend grafiği"
+      >
+        <defs>
+          <linearGradient id="trendAreaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        <line x1="12" y1="30" x2="448" y2="30" stroke="#dbeafe" stroke-width="1" />
+        <line x1="12" y1="62" x2="448" y2="62" stroke="#dbeafe" stroke-width="1" />
+        <line x1="12" y1="94" x2="448" y2="94" stroke="#dbeafe" stroke-width="1" />
+
+        {% if trend_svg.area_path %}
+          <path d="{{ trend_svg.area_path }}" fill="url(#trendAreaFill)" />
+        {% endif %}
+        {% if trend_svg.line_path %}
+          <path
+            d="{{ trend_svg.line_path }}"
+            fill="none"
+            stroke="#5b9bf8"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+        {% endif %}
+        {% for pt in trend_svg.coords %}
+          <circle
+            cx="{{ pt.x }}"
+            cy="{{ pt.y }}"
+            r="3.2"
+            fill="#ffffff"
+            stroke="#5b9bf8"
+            stroke-width="2"
+          >
+            <title>{{ pt.label }}: %{{ pt.rate }}</title>
+          </circle>
+        {% endfor %}
+      </svg>
+
+      <div class="trend-x-labels">
+        {% for pt in trend.points %}
+          {% if loop.first or loop.last or loop.index0 % 2 == 0 %}
+            <span>{{ pt.label }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+
+  <article class="kpi-card kpi-card--lavender">
+    <div>
+      <span class="kpi-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="7" r="3" />
+          <path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1" />
+          <path d="M16 5a3 3 0 0 1 0 5.5" />
+          <path d="M21 20v-1a3.5 3.5 0 0 0-3-3.4" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-meta">
+      <div class="kpi-number">{{ featured_session.enrolled_count if featured_session else 0 }}</div>
+      <div class="kpi-label">Sınıf Mevcudu</div>
+      <div class="kpi-sub">
+        {% if featured_session %}
+          {{ featured_session.course_code }} · {% if featured_session.is_active %}Aktif{% else %}Son oturum{% endif %}
+        {% else %}
+          Oturum bulunamadı
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  <article class="kpi-card kpi-card--mint">
+    <div>
+      <span class="kpi-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-meta">
+      <div class="kpi-number">{{ featured_session.attended_count if featured_session else 0 }}</div>
+      <div class="kpi-label">Derse Katılan</div>
+      <div class="kpi-sub">
+        {% if featured_session %}
+          %{{ featured_session.attendance_percentage }} katılım
+        {% else %}
+          -
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  <article class="kpi-card kpi-card--cream">
+    <div>
+      <span class="kpi-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m15 9-6 6" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-meta">
+      <div class="kpi-number">{{ featured_session.non_attended_count if featured_session else 0 }}</div>
+      <div class="kpi-label">Katılmayan</div>
+      <div class="kpi-sub">
+        {% if featured_session %}
+          {{ featured_session.excused_count }} izinli · {{ featured_session.absent_count }} yok
+        {% else %}
+          -
+        {% endif %}
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="overview-bottom-grid">
+  <article class="surface-card">
+    <div class="section-header">
+      <div class="d-flex align-items-center gap-3">
+        <h2 class="section-title">Son Yoklama Kayıtları</h2>
+        <a href="/attendance" class="section-link-subtle">Tümünü gör</a>
+      </div>
+      <form method="get" action="/" class="filter-bar">
+        <input type="hidden" name="range" value="{{ selected_range }}" />
+        {% if selected_day %}
+          <input type="hidden" name="day" value="{{ selected_day }}" />
+        {% endif %}
+
+        <select name="course" class="pill-select" aria-label="Ders filtresi" onchange="this.form.submit()">
+          <option value="all" {% if selected_course == 'all' %}selected{% endif %}>Ders: Tümü</option>
+          {% for c in courses %}
+            <option value="{{ c.code }}" {% if selected_course == c.code %}selected{% endif %}>
+              Ders: {{ c.code }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <select name="status" class="pill-select" aria-label="Durum filtresi" onchange="this.form.submit()">
+          <option value="all" {% if selected_status == 'all' %}selected{% endif %}>Durum: Tümü</option>
+          <option value="present" {% if selected_status == 'present' %}selected{% endif %}>Durum: Katıldı</option>
+          <option value="late" {% if selected_status == 'late' %}selected{% endif %}>Durum: Geç</option>
+          <option value="excused" {% if selected_status == 'excused' %}selected{% endif %}>Durum: İzinli</option>
+          <option value="absent" {% if selected_status == 'absent' %}selected{% endif %}>Durum: Yok</option>
+        </select>
+      </form>
+    </div>
+
+    <div class="minimal-table-wrap">
+      <table class="minimal-table">
+        <thead>
+          <tr>
+            <th>Öğrenci</th>
+            <th>Ders Kodu</th>
+            <th>Giriş Zamanı</th>
+            <th>Durum</th>
+            <th>Katılım Oranı</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if records %}
+            {% for rec in records %}
+              <tr>
+                <td>
+                  <div class="student-cell">
+                    <span class="initials-badge">{{ rec.student_initials }}</span>
+                    <span class="student-name">{{ rec.student_name }}</span>
+                  </div>
+                </td>
+                <td class="text-secondary">{{ rec.course_code }}</td>
+                <td class="text-secondary">{{ rec.recorded_at or "—" }}</td>
+                <td>{{ status_badge(rec.status, status_label(rec.status)) }}</td>
+                <td>{{ attendance_ring(rec.attendance_rate) }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-secondary py-4 text-center">
+                Seçilen filtrelere uygun yoklama kaydı bulunamadı.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <div class="right-stack">
+    <article class="session-dark-card">
+      <div>
+        <h2 class="session-dark-title">Yoklama Oturumu</h2>
+        <div class="session-status-line">
+          {% if featured_session and featured_session.is_active %}
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>{{ featured_session.course_code }} · Canlı oturum açık</span>
+          {% elif featured_session %}
+            <span class="live-dot live-dot--idle" aria-hidden="true"></span>
+            <span>{{ featured_session.course_code }} · Oturum kapalı</span>
+          {% else %}
+            <span class="live-dot live-dot--idle" aria-hidden="true"></span>
+            <span>Açık oturum yok</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="session-actions">
+        {% if featured_session and featured_session.is_active %}
+          <form method="post" action="/sessions/{{ featured_session.id }}/close">
+            <input type="hidden" name="next_url" value="/" />
+            <button type="submit" class="btn-sky-pill">Oturumu Bitir</button>
+          </form>
+        {% else %}
+          <form method="post" action="/sessions/start" class="session-start-form">
+            <select name="course_id" class="session-course-select" aria-label="Oturum dersi seçin">
+              {% for c in courses %}
+                <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+              {% endfor %}
+            </select>
+            <input type="hidden" name="next_url" value="/" />
+            <button type="submit" class="btn-sky-pill">Yeni Oturum Başlat</button>
+          </form>
+        {% endif %}
+
+        {% if featured_session %}
+          <a href="/api/v1/sessions/{{ featured_session.id }}/export.csv" class="btn-dark-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>CSV İndir</span>
+          </a>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="surface-card surface-card--subtle">
+      <div class="calendar-header">
+        <h2 class="section-title">Haftalık Takvim</h2>
+        {% if selected_day %}
+          <a href="/?range={{ selected_range }}&course={{ selected_course }}&status={{ selected_status }}" class="text-decoration-none small text-secondary">
+            Tüm günler
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="calendar-strip">
+        {% for day_item in calendar_days %}
+          <a
+            href="/?range={{ selected_range }}&course={{ selected_course }}&status={{ selected_status }}&day={{ day_item.iso_date }}"
+            class="calendar-day {% if day_item.is_today %}is-today{% endif %} {% if day_item.is_selected %}is-selected{% endif %}"
+          >
+            <span class="calendar-day-name">{{ day_item.day_short }}</span>
+            <span class="calendar-day-num">{{ day_item.day_num }}</span>
+            {% if day_item.has_session %}
+              <span class="calendar-dot" aria-hidden="true"></span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_badge, attendance_ring %}
+
+{% block content %}
+<section class="surface-card">
+  <div class="section-header mb-0">
+    <div>
+      <h2 class="section-title">Yoklama Oturumları</h2>
+      <p class="page-subtitle mb-0">Ders ve tarih seçerek geçmiş oturumların katılım listesini inceleyin.</p>
+    </div>
+
+    <form method="get" action="/attendance" class="filter-bar">
+      <select name="course" class="pill-select" aria-label="Ders filtresi" onchange="this.form.submit()">
+        <option value="all" {% if selected_course == 'all' %}selected{% endif %}>Ders: Tümü</option>
+        {% for c in courses %}
+          <option value="{{ c.code }}" {% if selected_course == c.code %}selected{% endif %}>
+            Ders: {{ c.code }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <input
+        type="date"
+        name="day"
+        value="{{ selected_day }}"
+        class="pill-date"
+        aria-label="Tarih filtresi"
+        onchange="this.form.submit()"
+      />
+
+      {% if selected_course != 'all' or selected_day %}
+        <a href="/attendance" class="btn-outline-soft">Sıfırla</a>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+<section class="split-grid">
+  <article class="surface-card">
+    <div class="section-header">
+      <h2 class="section-title">Oturum Listesi ({{ sessions|length }})</h2>
+    </div>
+
+    <div class="d-flex flex-column gap-2">
+      {% if sessions %}
+        {% for ses in sessions %}
+          <a
+            href="/attendance?course={{ selected_course }}{% if selected_day %}&day={{ selected_day }}{% endif %}&session_id={{ ses.id }}"
+            class="session-item {% if selected_session and selected_session.id == ses.id %}is-selected{% endif %}"
+          >
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="course-code-badge">{{ ses.course_code }}</span>
+                {% if ses.is_active %}
+                  <span class="status-pill status-pill--present">Canlı</span>
+                {% else %}
+                  <span class="text-secondary small">Tamamlandı</span>
+                {% endif %}
+              </div>
+              <div class="fw-semibold mt-1">{{ ses.course_name }}</div>
+              <div class="text-secondary small">
+                {{ ses.session_date.isoformat() }} · {{ ses.started_at }}{% if ses.ended_at %} – {{ ses.ended_at }}{% endif %}
+              </div>
+            </div>
+
+            <div class="text-end">
+              <div class="fw-bold">{{ ses.attended_count }} / {{ ses.enrolled_count }}</div>
+              <div class="text-secondary small">%{{ ses.attendance_percentage }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="text-secondary small py-3">Filtreye uyan oturum bulunamadı.</div>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="surface-card">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">
+          {% if selected_session %}
+            {{ selected_session.course_code }} · {{ selected_session.session_date.isoformat() }}
+          {% else %}
+            Oturum Detayı
+          {% endif %}
+        </h2>
+        {% if selected_session %}
+          <p class="page-subtitle mb-0">
+            {{ selected_session.course_name }} · {{ selected_session.attended_count }}/{{ selected_session.enrolled_count }} katılan
+          </p>
+        {% endif %}
+      </div>
+
+      {% if selected_session %}
+        <a href="/api/v1/sessions/{{ selected_session.id }}/export.csv" class="btn-primary-soft">
+          CSV İndir
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="minimal-table-wrap">
+      <table class="minimal-table">
+        <thead>
+          <tr>
+            <th>Öğrenci</th>
+            <th>Numara</th>
+            <th>Giriş Saati</th>
+            <th>Durum</th>
+            <th>Dönem Devamı</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if session_records %}
+            {% for rec in session_records %}
+              <tr>
+                <td>
+                  <div class="student-cell">
+                    <span class="initials-badge">{{ rec.student_initials }}</span>
+                    <span class="student-name">{{ rec.student_name }}</span>
+                  </div>
+                </td>
+                <td class="text-secondary">{{ rec.student_number }}</td>
+                <td class="text-secondary">{{ rec.recorded_at or "—" }}</td>
+                <td>{{ status_badge(rec.status, status_label(rec.status)) }}</td>
+                <td>{{ attendance_ring(rec.attendance_rate) }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-secondary py-4 text-center">
+                Bu oturum için henüz kayıt bulunmuyor.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}
