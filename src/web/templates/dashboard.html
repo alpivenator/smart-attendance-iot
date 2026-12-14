@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="20"><title>Yoklama Paneli · Smart Attendance</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><div><p class="eyebrow">SMART ATTENDANCE</p><h1>Yoklama paneli</h1></div><span class="badge">Yerel geliştirme</span></header>
+<main class="layout">
+<section class="stats">
+<article class="stat"><span>Toplam giriş</span><strong>{{ data.latest|sum(attribute='total_entered') }}</strong></article>
+<article class="stat"><span>Toplam çıkış</span><strong>{{ data.latest|sum(attribute='total_exited') }}</strong></article>
+<article class="stat"><span>Tahmini içeride</span><strong>{{ data.latest|sum(attribute='occupancy') }}</strong></article>
+<article class="stat"><span>Son oturum yoklaması</span><strong>{{ data.sessions[0].present if data.sessions else 0 }}</strong></article>
+</section>
+<section class="panel wide"><div class="section-head"><div><p class="eyebrow">DERSLER</p><h2>Oturumlar</h2></div></div>
+<form action="{{ url_for('sessions') }}" method="post" class="form-row">
+<input type="hidden" name="csrf_token" value="{{ csrf }}"><select name="course_id" required><option value="">Ders seç</option>{% for course in data.courses %}<option value="{{ course.id }}">{{ course.code }} · {{ course.name }}</option>{% endfor %}</select><button type="submit">Oturum başlat</button></form>
+<div class="table-wrap"><table><thead><tr><th>Ders</th><th>Başlangıç</th><th>Bitiş</th><th>Yoklama</th><th></th></tr></thead><tbody>
+{% for item in data.sessions %}<tr><td>{{ item.course_code }} · {{ item.course_name }}</td><td>{{ item.started_at }}</td><td>{{ item.ended_at or 'Devam ediyor' }}</td><td>{{ item.present }}</td><td>{% if not item.ended_at %}<form action="{{ url_for('end_session', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="secondary" type="submit">Bitir</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="empty">Henüz oturum yok.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel"><p class="eyebrow">KAYITLAR</p><h2>Öğrenciler</h2>
+<form action="{{ url_for('students') }}" method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input name="student_no" placeholder="Öğrenci numarası" required><input name="name" placeholder="Ad soyad" required><button type="submit">Öğrenci ekle</button></form>
+<p class="muted">{{ data.students|length }} öğrenci kayıtlı</p><div class="student-list">{% for student in data.students %}<div class="student-row"><form action="{{ url_for('edit_student', student_id=student.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input name="student_no" value="{{ student.student_no }}" aria-label="Öğrenci numarası" required><input name="name" value="{{ student.name }}" aria-label="Öğrenci adı" required><button class="secondary" type="submit">Kaydet</button></form><form action="{{ url_for('delete_student', student_id=student.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="danger" type="submit" title="Yoklama kaydı olmayan öğrenciyi sil">Sil</button></form></div>{% endfor %}</div></section>
+<section class="panel"><p class="eyebrow">DERS KATALOĞU</p><h2>Dersler</h2>
+<form action="{{ url_for('courses') }}" method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input name="code" placeholder="Ders kodu" required><input name="name" placeholder="Ders adı" required><button type="submit">Ders ekle</button></form>
+<p class="muted">{{ data.courses|length }} ders kayıtlı</p></section>
+<section class="panel wide"><p class="eyebrow">YOKLAMA</p><h2>Katılım kaydet</h2>
+<form action="{{ url_for('record_attendance') }}" method="post" class="form-row"><input type="hidden" name="csrf_token" value="{{ csrf }}"><select name="session_id" required><option value="">Açık oturum</option>{% for item in data.sessions if not item.ended_at %}<option value="{{ item.id }}">{{ item.course_code }} · #{{ item.id }}</option>{% endfor %}</select><select name="student_id" required><option value="">Öğrenci seç</option>{% for student in data.students %}<option value="{{ student.id }}">{{ student.student_no }} · {{ student.name }}</option>{% endfor %}</select><button type="submit">Katıldı olarak kaydet</button></form>
+<div class="table-wrap"><table><thead><tr><th>Oturum</th><th>Öğrenci</th><th>Zaman</th><th>Kaynak</th></tr></thead><tbody>{% for item in data.attendance %}<tr><td>{{ item.course_code }} · #{{ item.session_id }}</td><td>{{ item.student_no }} · {{ item.name }}</td><td>{{ item.recorded_at }}</td><td>{{ item.source }}</td></tr>{% else %}<tr><td colspan="4" class="empty">Henüz yoklama kaydı yok.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><p class="eyebrow">KARŞILAŞTIRMA</p><h2>Fiziksel sayı ve yoklama</h2>
+{% if data.sessions and data.latest %}<p>Son oturum: <strong>{{ data.sessions[0].course_code }}</strong></p><div class="compare"><div><span>Fiziksel tahmin</span><strong>{{ data.latest|sum(attribute='occupancy') }}</strong></div><div><span>Yoklama</span><strong>{{ data.sessions[0].present }}</strong></div></div><p class="muted">Fark otomatik devamsızlık kararı oluşturmaz.</p>{% else %}<p class="empty">Karşılaştırma için oturum ve cihaz olayı gerekir.</p>{% endif %}</section>
+<section class="panel"><p class="eyebrow">CİHAZLAR</p><h2>Bağlantı durumları</h2>
+{% for device in data.devices %}<div class="device"><div><strong>{{ device.device_id }}</strong><small>{{ 'Çevrimiçi' if device.online else 'Çevrimdışı' }} · Son bildirim: {{ device.last_seen_at }}</small></div><span class="badge {{ 'simulated' if device.simulated else '' }}">{{ 'Simüle' if device.simulated else 'Gerçek cihaz' }}</span></div>{% else %}<p class="empty">Henüz cihaz yok.</p>{% endfor %}</section>
+<section class="panel wide"><p class="eyebrow">FİZİKSEL OLAYLAR</p><h2>Son geçişler</h2><div class="table-wrap"><table><thead><tr><th>Zaman</th><th>Cihaz</th><th>Yön</th><th>Takip</th><th>İçeride</th><th>Tür</th></tr></thead><tbody>{% for event in data.events %}<tr><td>{{ event.timestamp }}</td><td>{{ event.device_id }}</td><td>{{ 'Giriş' if event.event_type == 'enter' else 'Çıkış' }}</td><td>#{{ event.track_id }}</td><td>{{ event.occupancy }}</td><td>{{ 'Simüle' if event.simulated else 'Cihaz' }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Henüz geçiş olayı yok.</td></tr>{% endfor %}</tbody></table></div></section>
+</main></body></html>
