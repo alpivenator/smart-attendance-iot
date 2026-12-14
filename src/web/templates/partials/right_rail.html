@@ -1,0 +1,81 @@
+<aside class="right-rail" aria-label="Ana menü">
+  <div class="rail-group">
+    <a href="/" class="rail-brand" data-tooltip="Yüz Tanımalı Yoklama" aria-label="Ana Sayfa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 9 12 5 2 9l10 4 10-4Z" />
+        <path d="M6 11.5v4.5a6 3 0 0 0 12 0v-4.5" />
+      </svg>
+    </a>
+  </div>
+
+  <nav class="rail-group" aria-label="Sayfalar">
+    <a
+      href="/"
+      class="rail-link {% if active_nav == 'overview' %}is-active{% endif %}"
+      data-tooltip="Genel Bakış"
+      aria-label="Genel Bakış"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="4" width="6" height="6" rx="1.5" />
+        <rect x="14" y="4" width="6" height="6" rx="1.5" />
+        <rect x="4" y="14" width="6" height="6" rx="1.5" />
+        <rect x="14" y="14" width="6" height="6" rx="1.5" />
+      </svg>
+    </a>
+
+    <a
+      href="/attendance"
+      class="rail-link {% if active_nav == 'attendance' %}is-active{% endif %}"
+      data-tooltip="Geçmiş Yoklamalar"
+      aria-label="Geçmiş Yoklamalar"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="5" width="16" height="15" rx="2" />
+        <path d="M16 3v4M8 3v4M4 11h16" />
+        <path d="m9.5 15.5 1.7 1.7 3.3-3.4" />
+      </svg>
+    </a>
+
+    <a
+      href="/students"
+      class="rail-link {% if active_nav == 'students' %}is-active{% endif %}"
+      data-tooltip="Öğrenciler"
+      aria-label="Öğrenciler"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="7" r="3.5" />
+        <path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1" />
+        <path d="M16 4.5a3 3 0 0 1 0 5.5" />
+        <path d="M21 20v-1a3.5 3.5 0 0 0-3-3.4" />
+      </svg>
+    </a>
+
+    <a
+      href="/courses"
+      class="rail-link {% if active_nav == 'courses' %}is-active{% endif %}"
+      data-tooltip="Dersler ve Oturumlar"
+      aria-label="Dersler ve Oturumlar"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+        <path d="M8 9h7M8 13h7M8 17h4" />
+      </svg>
+    </a>
+  </nav>
+
+  <div class="rail-group">
+    <a
+      href="/docs"
+      target="_blank"
+      rel="noopener"
+      class="rail-link"
+      data-tooltip="API Dokümantasyonu"
+      aria-label="API Dokümantasyonu"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+    </a>
+  </div>
+</aside>
