@@ -9,7 +9,7 @@ from werkzeug.serving import make_server
 
 from src.counting import CountEvent
 from src.edge import Outbox, event_payload
-from src.web import create_app
+from src.web.legacy_flask import create_app
 
 
 class ApiTests(unittest.TestCase):
