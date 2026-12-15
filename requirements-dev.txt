@@ -1,0 +1,10 @@
+numpy
+opencv-python>=4.10,<5
+Flask
+gunicorn
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+jinja2>=3.1,<4.0
+python-multipart>=0.0.12
+pytest>=8.0
+httpx>=0.27
