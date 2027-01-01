@@ -1,7 +1,24 @@
-"""Run the local Flask server."""
+"""CLI entry point to run the web panel locally via `python -m src.web`."""
 
-from .app import create_app
+from __future__ import annotations
+
+import os
+
+import uvicorn
+
+
+def main() -> None:
+    """Start the uvicorn HTTP server for local development."""
+    host = os.getenv("HOST", "127.0.0.1")
+    port = int(os.getenv("PORT", "8000"))
+    reload_enabled = os.getenv("WEB_RELOAD", "0") == "1"
+    uvicorn.run(
+        "src.web.app:app",
+        host=host,
+        port=port,
+        reload=reload_enabled,
+    )
 
 
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=8000, debug=False)
+    main()

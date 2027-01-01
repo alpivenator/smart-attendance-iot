@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import attendance_ring %}
+
+{% block content %}
+{% if created_flag %}
+  <div class="alert-soft alert-soft--success">
+    Yeni öğrenci kaydı oluşturuldu. Yüz vektörü çıkarma modülü bağlandığında yüklenen fotoğraf otomatik işlenecektir.
+  </div>
+{% endif %}
+{% if error_message == 'duplicate' %}
+  <div class="alert-soft alert-soft--danger">
+    Bu öğrenci numarası sistemde zaten kayıtlı.
+  </div>
+{% endif %}
+{% if error_message == 'invalid' %}
+  <div class="alert-soft alert-soft--danger">
+    Lütfen tüm alanları geçerli bilgilerle doldurun.
+  </div>
+{% endif %}
+
+<section class="surface-card">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Kayıtlı Öğrenciler ({{ students|length }})</h2>
+      <p class="page-subtitle mb-0">Öğrenci devam durumları ve yüz tanıma profili hazırlığı</p>
+    </div>
+
+    <div class="filter-bar">
+      <form method="get" action="/students" class="d-flex align-items-center gap-2">
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          placeholder="Ad, numara veya ders ara..."
+          class="search-input-pill"
+          aria-label="Öğrenci ara"
+        />
+        <button type="submit" class="btn-outline-soft">Ara</button>
+      </form>
+
+      <button
+        type="button"
+        class="btn-primary-soft"
+        data-bs-toggle="modal"
+        data-bs-target="#addStudentModal"
+      >
+        + Yeni Öğrenci
+      </button>
+    </div>
+  </div>
+
+  <div class="minimal-table-wrap">
+    <table class="minimal-table">
+      <thead>
+        <tr>
+          <th>Öğrenci</th>
+          <th>Numara</th>
+          <th>E-posta</th>
+          <th>Dersler</th>
+          <th>Yüz Kaydı</th>
+          <th>Devam Oranı</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if students %}
+          {% for stu in students %}
+            <tr>
+              <td>
+                <div class="student-cell">
+                  <span class="initials-badge">{{ stu.initials }}</span>
+                  <span class="student-name">{{ stu.full_name }}</span>
+                </div>
+              </td>
+              <td class="text-secondary">{{ stu.student_number }}</td>
+              <td class="text-secondary">{{ stu.email }}</td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  {% for code in stu.course_codes %}
+                    <span class="course-code-badge">{{ code }}</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                {% if stu.has_face_encoding %}
+                  <span class="status-pill status-pill--present">Hazır</span>
+                {% else %}
+                  <span class="status-pill status-pill--late">Bekleniyor</span>
+                {% endif %}
+              </td>
+              <td>{{ attendance_ring(stu.attendance_rate) }}</td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-secondary py-4 text-center">
+              Aramanızla eşleşen öğrenci bulunamadı.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 18px; border: 1px solid #eceef2;">
+      <form method="post" action="/students" enctype="multipart/form-data">
+        <div class="modal-header border-0 pb-1">
+          <h5 class="modal-title fw-bold" id="addStudentModalLabel">Yeni Öğrenci Kaydı</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <div>
+            <label class="form-label small fw-semibold">Öğrenci Numarası</label>
+            <input type="text" name="student_number" class="form-control" placeholder="Örn. 230101045" required />
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Ad Soyad</label>
+            <input type="text" name="full_name" class="form-control" placeholder="Örn. Ayşe Yıldız" required />
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">E-posta</label>
+            <input type="email" name="email" class="form-control" placeholder="ayse.yildiz@ogr.edu.tr" required />
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Ders Kodu</label>
+            <select name="course_code" class="form-select">
+              {% for c in courses %}
+                <option value="{{ c.code }}">{{ c.code }} — {{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Referans Yüz Fotoğrafı (Opsiyonel İskelet)</label>
+            <input type="file" name="photo" accept="image/*" class="form-control" />
+            <div class="form-text">Yüz tanıma modülü bağlandığında embedding çıkarımı için kullanılacaktır.</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-1">
+          <button type="button" class="btn-outline-soft" data-bs-dismiss="modal">Vazgeç</button>
+          <button type="submit" class="btn-primary-soft">Öğrenciyi Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
