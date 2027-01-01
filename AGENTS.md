@@ -20,7 +20,7 @@ Bu dosya, projede çalışan yapay zeka kodlama araçları ve geliştiriciler i�
 
 - **Kod tabanı** (dosya adları, değişkenler, fonksiyon/sınıf adları, teknik yorumlar ve docstring'ler): İngilizce.
 - **Proje dokümantasyonu** (`README.md`, `AGENTS.md`, plan ve kullanıcı iletişimi): Türkçe.
-- Küçük, tek sorumluluklu fonksiyonlar ve açık tip ipuçları (type hints) tercih edilir.
+- Fonksiyonlar tek sorumlulukla sınırlı tutulur (I/O, yüz tanıma ve veritabanı mantığı ayrılır) ve açık tip ipuçları (type hints) kullanılır; bu sayede donanımsız test ve paralel geliştirme kolaylaşır.
 
 ## Veri Gizliliği ve Güvenlik
 
